@@ -1,6 +1,11 @@
-# LogiMX: let the logged-in user talk HID++ to MX receivers/devices (vendor 046d) and use uinput
-ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="uaccess", GROUP="input", MODE="0660"
-ACTION=="add", SUBSYSTEM=="hidraw", KERNELS=="*:046D:*", TAG+="uaccess", GROUP="input", MODE="0660"
+# LogiMX: let the logged-in user talk HID++ to MX receivers/devices (vendor 046d) and use uinput.
+# Since systemd 258, logind does not set the uaccess ACL itself. When the session becomes
+# active it sends a "change" event, and 73-seat-late.rules runs the uaccess builtin only if
+# this event sets the tag again. Matching only "add" leaves a receiver that was already
+# plugged in at boot inaccessible (the pointer still works; the agent cannot open hidraw)
+# until the receiver is unplugged and plugged back in. This file must stay numbered below 73.
+ACTION!="remove", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="uaccess", GROUP="input", MODE="0660"
+ACTION!="remove", SUBSYSTEM=="hidraw", KERNELS=="*:046D:*", TAG+="uaccess", GROUP="input", MODE="0660"
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput", GROUP="input", MODE="0660"
 # Screen brightness from the action ring: the logged-in user may talk DDC/CI to monitors over the
 # graphics card's I2C buses (display controllers, class 0x0300xx, and 3D controllers, 0x0302xx)

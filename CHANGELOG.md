@@ -5,6 +5,8 @@ Every release of NotLogi (formerly LogiMX), newest first. Downloads are on each 
 
 ## Unreleased
 
+- A Bolt, Unifying or LIGHTSPEED receiver already plugged in at boot stayed invisible to NotLogi until it was unplugged and plugged back in, while the pointer kept working. Since systemd 258 the login session refreshes device access with a "change" event, and the udev rule only matched "add", so the hidraw node never became readable. The rule now matches every event except remove, and installing the package applies it to a receiver that is already plugged in.
+
 - Action ring on Wayland: the compositor is asked where the pointer is (KWin through a one-shot script over D-Bus, Hyprland over its socket), and the answer is mapped into the app's screen space, mixed display scales included, so the ring opens under the pointer at the first press. Where no compositor answers, the ring behaves as before. Thanks to vyunolbek (#30), after JuhRadial MX's approach.
 
 ## [0.15.5](https://github.com/aabdelghani/notlogi/releases/tag/v0.15.5) - 2026-11-23
