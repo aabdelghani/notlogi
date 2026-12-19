@@ -94,12 +94,15 @@ chmod 4755 /opt/logimx/chrome-sandbox 2>/dev/null || true
 rm -f /etc/udev/rules.d/60-logimx.rules /usr/local/bin/logimx-agent /usr/local/bin/logimxctl /usr/local/lib/systemd/user/logimx.service 2>/dev/null || true
 if command -v udevadm >/dev/null 2>&1; then
   udevadm control --reload || true
-  udevadm trigger --subsystem-match=hidraw --action=add || true
-  udevadm trigger --subsystem-match=misc --action=add || true
+  # "change" is what logind sends at login to refresh the uaccess ACL (systemd 258+).
+  # The hidraw rule matches every action except remove, so this applies it to a receiver
+  # that is already plugged in.
+  udevadm trigger --subsystem-match=hidraw --action=change || true
+  udevadm trigger --subsystem-match=misc --action=change || true
 fi
 # monitor brightness: load the I2C device nodes now (kept loaded at boot by modules-load.d)
 modprobe i2c_dev 2>/dev/null || true
-command -v udevadm >/dev/null 2>&1 && udevadm trigger --subsystem-match=i2c-dev --action=add || true
+command -v udevadm >/dev/null 2>&1 && udevadm trigger --subsystem-match=i2c-dev --action=change || true
 if command -v systemctl >/dev/null 2>&1; then
   systemctl --global enable logimx.service >/dev/null 2>&1 || true
 fi
